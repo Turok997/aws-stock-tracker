@@ -1,0 +1,63 @@
+name: "aws-Stock-Tracker FinOps CI/CD"
+
+on:
+  pull_request:
+    branches: [ "main" ]
+  push:
+    branches: [ "main" ]
+
+# Grant permissions needed for commenting on Pull Requests
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  finops-and-plan:
+    name: "Infracost & Terraform Plan"
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout the repository code
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # 2. Setup Terraform CLI
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.8.0"
+
+      # 3. Setup Infracost CLI
+      - name: Setup Infracost
+        uses: infracost/actions/setup@v3
+        with:
+          api_key: ${{ secrets.INFRACOST_API_KEY }}
+
+      # 4. Initialize Terraform working directory
+      - name: Terraform Init
+        run: terraform init
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      # 5. Generate Infracost JSON cost estimation breakdown
+      - name: Generate Infracost Cost Estimate
+        run: |
+          infracost breakdown --path=. \
+                              --format=json \
+                              --out-file=/tmp/infracost-base.json
+
+      # 6. Post or update Infracost comment directly on the Pull Request
+      - name: Post Infracost Comment
+        uses: infracost/actions/comment@v3
+        if: github.event_name == 'pull_request'
+        with:
+          path: /tmp/infracost-base.json
+          behavior: update # Overwrites previous comment on the PR to avoid clutter
+
+      # 7. Execute Terraform Plan
+      - name: Terraform Plan
+        run: terraform plan
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

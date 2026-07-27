@@ -1,0 +1,18 @@
+# .gitignore
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+.terraform.rc
+terraform.rc
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Infracost CLI
+infracost.exe
