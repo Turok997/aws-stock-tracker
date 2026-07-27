@@ -58,6 +58,8 @@ jobs:
                                    --pull-request=${{ github.event.pull_request.number }} \
                                    --github-token=${{ secrets.GITHUB_TOKEN }} \
                                    --behavior=update
+        env:
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
 
       # 7. Execute Terraform Plan
       - name: Terraform Plan
