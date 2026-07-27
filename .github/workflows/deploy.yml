@@ -6,7 +6,6 @@ on:
   push:
     branches: [ "main" ]
 
-# Grant permissions needed for commenting on Pull Requests
 permissions:
   contents: read
   pull-requests: write
@@ -15,6 +14,10 @@ jobs:
   finops-and-plan:
     name: "Infracost & Terraform Plan"
     runs-on: ubuntu-latest
+    
+    # Globaler Env-Block für den gesamten Job (gilt für alle Schritte)
+    env:
+      INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
 
     steps:
       # 1. Checkout the repository code
@@ -46,8 +49,6 @@ jobs:
           infracost breakdown --path=. \
                               --format=json \
                               --out-file=/tmp/infracost-base.json
-        env:
-          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
 
       # 6. Post or update Infracost comment directly via Infracost CLI
       - name: Post Infracost Comment
@@ -58,8 +59,6 @@ jobs:
                                    --pull-request=${{ github.event.pull_request.number }} \
                                    --github-token=${{ secrets.GITHUB_TOKEN }} \
                                    --behavior=update
-        env:
-          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
 
       # 7. Execute Terraform Plan
       - name: Terraform Plan
