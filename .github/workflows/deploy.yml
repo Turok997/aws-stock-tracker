@@ -47,13 +47,15 @@ jobs:
                               --format=json \
                               --out-file=/tmp/infracost-base.json
 
-      # 6. Post or update Infracost comment directly on the Pull Request
+      # 6. Post or update Infracost comment directly via Infracost CLI
       - name: Post Infracost Comment
-        uses: infracost/actions/comment@v2
         if: github.event_name == 'pull_request'
-        with:
-          path: /tmp/infracost-base.json
-          behavior: update # Overwrites previous comment on the PR to avoid clutter
+        run: |
+          infracost comment github --path=/tmp/infracost-base.json \
+                                   --repo=$GITHUB_REPOSITORY \
+                                   --pull-request=${{ github.event.pull_request.number }} \
+                                   --github-token=${{ secrets.GITHUB_TOKEN }} \
+                                   --behavior=update
 
       # 7. Execute Terraform Plan
       - name: Terraform Plan
