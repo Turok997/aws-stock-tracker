@@ -6,15 +6,17 @@ on:
   push:
     branches: [ "main" ]
 
-# Grant permissions needed for commenting on Pull Requests
 permissions:
   contents: read
   pull-requests: write
 
 jobs:
   finops-and-plan:
-    name: "Infracost & Terraform Plan"
+    name: "Infracost, Terraform Plan & Apply"
     runs-on: ubuntu-latest
+    
+    env:
+      INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
 
     steps:
       # 1. Checkout the repository code
@@ -47,17 +49,27 @@ jobs:
                               --format=json \
                               --out-file=/tmp/infracost-base.json
 
-      # 6. Post or update Infracost comment directly on the Pull Request
+      # 6. Post or update Infracost comment directly via Infracost CLI
       - name: Post Infracost Comment
-        uses: infracost/actions/comment@v3
         if: github.event_name == 'pull_request'
-        with:
-          path: /tmp/infracost-base.json
-          behavior: update # Overwrites previous comment on the PR to avoid clutter
+        run: |
+          infracost comment github --path=/tmp/infracost-base.json \
+                                   --repo=$GITHUB_REPOSITORY \
+                                   --pull-request=${{ github.event.pull_request.number }} \
+                                   --github-token=${{ secrets.GITHUB_TOKEN }} \
+                                   --behavior=update
 
       # 7. Execute Terraform Plan
       - name: Terraform Plan
         run: terraform plan
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      # 8. Execute Terraform Apply (nur bei Push auf main / nach dem Merge)
+      - name: Terraform Apply
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: terraform apply -auto-approve
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
