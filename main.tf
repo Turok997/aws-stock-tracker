@@ -2,8 +2,8 @@
 resource "aws_dynamodb_table" "stock_data" {
   name           = "DailyStockPrices"
   billing_mode   = "PAY_PER_REQUEST" 
-  hash_key       = "TickerSymbol"    # for example "AMD" or "Lenovo"
-  range_key      = "Date"            # Das Abrufdatum
+  hash_key       = "TickerSymbol"    # for example "BYD" or "Lenovo"
+  range_key      = "Date"            # the retrieval date of the stock price
 
   attribute {
     name = "TickerSymbol"
@@ -115,4 +115,4 @@ resource "aws_lambda_permission" "allow_eventbridge" {
   function_name = aws_lambda_function.stock_fetcher.function_name
   principal     = "events.amazonaws.com"
   source_arn    = aws_cloudwatch_event_rule.daily_trigger.arn
-}"# Trigger PR fÅr Infracost" 
+}
