@@ -46,6 +46,8 @@ jobs:
           infracost breakdown --path=. \
                               --format=json \
                               --out-file=/tmp/infracost-base.json
+        env:
+          INFRACOST_API_KEY: ${{ secrets.INFRACOST_API_KEY }}
 
       # 6. Post or update Infracost comment directly via Infracost CLI
       - name: Post Infracost Comment
