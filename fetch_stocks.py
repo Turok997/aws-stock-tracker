@@ -10,7 +10,7 @@ dynamodb = boto3.resource('dynamodb')
 TABLE_NAME = os.environ.get('TABLE_NAME', 'DailyStockPrices')
 table = dynamodb.Table(TABLE_NAME)
 
-# List of ticker symbols to track (e.g., Lenovo: 0992.HK, BYD: 1211.HK, Shell: SHEL)
+# List of ticker symbols to track
 TICKERS = ["0992.HK", "1211.HK", "SHEL"]
 
 
