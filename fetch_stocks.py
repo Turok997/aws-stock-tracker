@@ -1,7 +1,7 @@
 import os
 import json
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
 from decimal import Decimal
 import boto3
 
@@ -49,8 +49,9 @@ def lambda_handler(event, context):
     """
     AWS Lambda handler function executed by EventBridge daily trigger.
     """
-    today_date = datetime.utcnow().strftime('%Y-%m-%d')
-    timestamp_iso = datetime.utcnow().isoformat()
+    now = datetime.now(timezone.utc)
+    today_date = now.strftime('%Y-%m-%d')
+    timestamp_iso = now.isoformat()
     
     processed_count = 0
     
@@ -62,13 +63,14 @@ def lambda_handler(event, context):
             price_decimal = Decimal(str(stock_info['price']))
             
             # Save or update daily stock price in DynamoDB
+            # Primary Key names must match main.tf (symbol & timestamp)
             table.put_item(
                 Item={
-                    'TickerSymbol': ticker,
-                    'Date': today_date,
-                    'Price': price_decimal,
-                    'Currency': stock_info['currency'],
-                    'UpdatedAt': timestamp_iso
+                    'symbol': ticker,
+                    'timestamp': timestamp_iso,
+                    'date': today_date,
+                    'price': price_decimal,
+                    'currency': stock_info['currency']
                 }
             )
             processed_count += 1

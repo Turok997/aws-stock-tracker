@@ -2,17 +2,21 @@
 resource "aws_dynamodb_table" "stock_data" {
   name           = "DailyStockPrices"
   billing_mode   = "PAY_PER_REQUEST" 
-  hash_key       = "TickerSymbol"    # for example "AMD" or "Lenovo"
-  range_key      = "Date"            # Das Abrufdatum
+  hash_key       = "symbol"   
+  range_key      = "timestamp"
 
   attribute {
-    name = "TickerSymbol"
+    name = "symbol"
     type = "S" # String
   }
 
   attribute {
-    name = "Date"
+    name = "timestamp"
     type = "S" # String
+  }
+  
+  tags = {
+    Project = "aws-stock-tracker"
   }
 }
 
@@ -32,7 +36,7 @@ resource "aws_iam_role" "lambda_exec_role" {
   })
 }
 
-# 3. The permission allowing Lambda to write to our DynamoDB
+# 3. The permission allowing Lambda to write to our DynamoDB and CloudWatch
 resource "aws_iam_role_policy" "lambda_dynamodb_policy" {
   name = "lambda_dynamodb_write"
   role = aws_iam_role.lambda_exec_role.id
@@ -41,11 +45,12 @@ resource "aws_iam_role_policy" "lambda_dynamodb_policy" {
     Version = "2012-10-17"
     Statement = [
       {
+        # allows the Lambda to write to our DynamoDB table
         Effect = "Allow"
         Action = [
-          "dynamodb:PutItem"
+          "dynamodb:PutItem",
+          "dynamodb:BatchWriteItem"
         ]
-        # The lambda function may ONLY write to this one table
         Resource = aws_dynamodb_table.stock_data.arn 
       },
       {
@@ -76,7 +81,6 @@ resource "aws_lambda_function" "stock_fetcher" {
   role             = aws_iam_role.lambda_exec_role.arn
   handler          = "fetch_stocks.lambda_handler"
   
-  # Using a lightweight, current Python runtime
   runtime          = "python3.12"
   
   # Ensure Terraform updates the Lambda if the Python code changes
@@ -97,7 +101,6 @@ resource "aws_lambda_function" "stock_fetcher" {
 resource "aws_cloudwatch_event_rule" "daily_trigger" {
   name                = "trigger-stock-fetcher-daily"
   description         = "Fires every day at 18:00 UTC (after market close)"
-  # Runs daily at 18:00 UTC (Adjust if needed)
   schedule_expression = "cron(0 18 * * ? *)" 
 }
 
