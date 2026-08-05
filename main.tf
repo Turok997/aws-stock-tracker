@@ -2,17 +2,17 @@
 resource "aws_dynamodb_table" "stock_data" {
   name           = "DailyStockPrices"
   billing_mode   = "PAY_PER_REQUEST" 
-  hash_key       = "symbol"   
-  range_key      = "timestamp"
+  hash_key       = "TickerSymbol" 
+  range_key      = "Date" 
 
   attribute {
-    name = "symbol"
-    type = "S" # String
+    name = "TickerSymbol"
+    type = "S"
   }
 
   attribute {
-    name = "timestamp"
-    type = "S" # String
+    name = "Date"
+    type = "S"
   }
   
   tags = {

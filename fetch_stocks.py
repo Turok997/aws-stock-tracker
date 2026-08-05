@@ -15,10 +15,6 @@ TICKERS = ["0992.HK", "1211.HK", "SHEL"]
 
 
 def fetch_stock_price(ticker: str) -> dict | None:
-    """
-    Fetch the current market price using Python standard urllib.
-    Avoids external dependencies like 'requests' or 'yfinance' to minimize package size.
-    """
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}?interval=1d&range=1d"
     
     # Adding a standard User-Agent header to prevent HTTP 403 errors
