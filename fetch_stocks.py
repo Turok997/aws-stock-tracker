@@ -59,14 +59,14 @@ def lambda_handler(event, context):
             price_decimal = Decimal(str(stock_info['price']))
             
             # Save or update daily stock price in DynamoDB
-            # Primary Key names must match main.tf (symbol & timestamp)
             table.put_item(
                 Item={
-                    'symbol': ticker,
-                    'timestamp': timestamp_iso,
-                    'date': today_date,
-                    'price': price_decimal,
-                    'currency': stock_info['currency']
+                    'TickerSymbol': ticker,       # Partition Key
+                    'Date': timestamp_iso,         # Sort Key 
+                    'symbol': ticker,             
+                    'timestamp': timestamp_iso,   
+                    'Price': price_decimal,
+                    'Currency': stock_info['currency']
                 }
             )
             processed_count += 1
