@@ -33,41 +33,33 @@ graph TD
     C -->|GET Ticker Data| E
     E -->|JSON Response| C
     C -->|PutItem| D
+```
 
-🚀 Features
+## 🚀 Features
 
-    Fully Serverless: Utilizes AWS Lambda and DynamoDB within the AWS Free Tier, resulting in zero operational costs under normal usage.
+* **Fully Serverless**: Utilizes AWS Lambda and DynamoDB within the AWS Free Tier, resulting in zero operational costs under normal usage.
+* **Infrastructure as Code (IaC)**: The complete environment setup is codified in `main.tf` for full reproducibility.
+* **CI/CD Pipeline**: Automated infrastructure updates and code deployments via GitHub Actions (including Infracost analysis).
+* **Zero Dependencies**: The Python script exclusively relies on standard libraries (`urllib`, `json`) to keep the deployment package size as small as possible.
 
-    Infrastructure as Code (IaC): The complete environment setup is codified in main.tf for full reproducibility.
+## 🗄️ Database Schema (DynamoDB)
 
-    CI/CD Pipeline: Automated infrastructure updates and code deployments via GitHub Actions (including Infracost analysis).
+The `DailyStockPrices` table uses the following structure to efficiently store time-series data:
 
-    Zero Dependencies: The Python script exclusively relies on standard libraries (urllib, json) to keep the deployment package size as small as possible.
+* **`TickerSymbol`** (String) — **Partition Key**
+  The unique identifier for the stock (e.g., `0992.HK`).
+* **`Date`** (String) — **Sort Key**
+  The ISO 8601 timestamp of the fetch operation (e.g., `2026-08-05T13:22:21.338476+00:00`).
+* **`Price`** (Number)
+  The retrieved market price mapped as a decimal (e.g., `26.28`).
+* **`Currency`** (String)
+  The currency in which the stock is traded (e.g., `HKD`).
 
-🗄️ Database Schema (DynamoDB)
+## 🛠️ Deployment
 
-    The DailyStockPrices table uses the following structure to efficiently store time-series data:
+1. **Prerequisites**: An active AWS Account (with Access Keys stored as GitHub Secrets).
+2. **Push Event**: The GitHub Action is triggered automatically as soon as code or Terraform configuration changes are pushed to the `main` branch.
+3. **Automation**: Terraform plans and applies the infrastructure changes, packages the Python script into a ZIP file, and updates the Lambda function accordingly.
 
-    TickerSymbol (String) — Partition Key
-    The unique identifier for the stock (e.g., 0992.HK).
-
-    Date (String) — Sort Key
-    The ISO 8601 timestamp of the fetch operation (e.g., 2026-08-05T13:22:21.338476+00:00).
-
-    Price (Number)
-    The retrieved market price mapped as a decimal (e.g., 26.28).
-
-    Currency (String)
-    The currency in which the stock is traded (e.g., HKD).
-
-🛠️ Deployment
-
-    Prerequisites: An active AWS Account (with Access Keys stored as GitHub Secrets).
-
-    Push Event: The GitHub Action is triggered automatically as soon as code or Terraform configuration changes are pushed to the main branch.
-
-    Automation: Terraform plans and applies the infrastructure changes, packages the Python script into a ZIP file, and updates the Lambda function accordingly.
-
-📝 License & Maintenance
-
-    Developed for personal portfolio tracking. Market data is sourced from the public Yahoo Finance API.
+## 📝 License & Maintenance
+Developed for personal portfolio tracking. Market data is sourced from the public Yahoo Finance API.
